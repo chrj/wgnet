@@ -48,7 +48,7 @@ type Device struct {
 func NewDevice(c *Configuration) (*Device, error) {
 	tun, tnet, err := netstack.CreateNetTUN([]netip.Addr{c.MyIPv4}, c.DNS, c.MTU)
 	if err != nil {
-		return nil, fmt.Errorf("unable to create tunnel: %v", err)
+		return nil, fmt.Errorf("unable to create tunnel: %w", err)
 	}
 
 	dev := device.NewDevice(tun, conn.NewDefaultBind(), device.NewLogger(device.LogLevelError, "wgnet: "))
@@ -56,7 +56,7 @@ func NewDevice(c *Configuration) (*Device, error) {
 	privkey, err := b64tohex(c.PrivateKey)
 	if err != nil {
 		dev.Close()
-		return nil, fmt.Errorf("invalid private key: %v", err)
+		return nil, fmt.Errorf("invalid private key: %w", err)
 	}
 
 	var ipcConfig string
@@ -67,7 +67,7 @@ func NewDevice(c *Configuration) (*Device, error) {
 		pubkey, err := b64tohex(c.ServerPublicKey)
 		if err != nil {
 			dev.Close()
-			return nil, fmt.Errorf("invalid server public key: %v", err)
+			return nil, fmt.Errorf("invalid server public key: %w", err)
 		}
 
 		ipcConfig = fmt.Sprintf("private_key=%s\nreplace_peers=true\npublic_key=%s\nendpoint=%s\nallowed_ip=0.0.0.0/0\npersistent_keepalive_interval=%d\n",
@@ -91,11 +91,11 @@ func NewDevice(c *Configuration) (*Device, error) {
 
 	if err := dev.IpcSet(ipcConfig); err != nil {
 		dev.Close()
-		return nil, fmt.Errorf("unable to configure device: %v", err)
+		return nil, fmt.Errorf("unable to configure device: %w", err)
 	}
 
 	if err := dev.Up(); err != nil {
-		return nil, fmt.Errorf("unable to bring up WireGuard device: %v", err)
+		return nil, fmt.Errorf("unable to bring up WireGuard device: %w", err)
 	}
 
 	return &Device{
@@ -124,7 +124,7 @@ func (d *Device) DialTCP(addr *net.TCPAddr) (net.Conn, error) {
 func (d *Device) AddPeer(publicKey string, clientIP netip.Addr) error {
 	hexkey, err := b64tohex(publicKey)
 	if err != nil {
-		return fmt.Errorf("unable to convert peer public key to hex: %v", err)
+		return fmt.Errorf("unable to convert peer public key to hex: %w", err)
 	}
 	err = d.dev.IpcSet(fmt.Sprintf(
 		"public_key=%s\nallowed_ip=%s/32",
@@ -132,7 +132,7 @@ func (d *Device) AddPeer(publicKey string, clientIP netip.Addr) error {
 		clientIP.String(),
 	))
 	if err != nil {
-		return fmt.Errorf("failed to register client on server: %v", err)
+		return fmt.Errorf("failed to register client on server: %w", err)
 	}
 	return nil
 }

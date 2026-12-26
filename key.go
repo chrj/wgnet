@@ -52,7 +52,7 @@ func hextob64(in string) (string, error) {
 func b64tohex(in string) (string, error) {
 	bytes, err := base64.StdEncoding.DecodeString(in)
 	if err != nil {
-		return "", fmt.Errorf("unable to decode base64: %v", err)
+		return "", fmt.Errorf("unable to decode base64: %w", err)
 	}
 
 	if len(bytes) != 32 {
