@@ -95,6 +95,7 @@ func NewDevice(c *Configuration) (*Device, error) {
 	}
 
 	if err := dev.Up(); err != nil {
+		dev.Close()
 		return nil, fmt.Errorf("unable to bring up WireGuard device: %w", err)
 	}
 
